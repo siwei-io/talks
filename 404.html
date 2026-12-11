@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not found</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.5 system-ui, sans-serif; color: #444; background: #fafafa; }
+  #nf { text-align: center; visibility: hidden; }
+  #nf a { color: inherit; }
+</style>
+</head>
+<body>
+<div id="nf">
+  <p>Not found.</p>
+  <p><a id="up" href="https://siwei.io/talk">All talks</a></p>
+</div>
+<noscript><style>#nf { visibility: visible; }</style></noscript>
+<script>
+// Every folder here is a Slidev deck built with history routing. GitHub Pages has no
+// fallback for /talks/<deck>/11, so it lands on this page. Load that deck's own entry
+// page in place: the address stays as it is and the deck opens on the right slide.
+(function () {
+  var miss = function () { document.getElementById('nf').style.visibility = 'visible' }
+  var m = /^\/talks\/([A-Za-z0-9._-]+)\/(?:\d+|presenter(?:\/\d+)?|overview|notes|entry|print|export(?:\/[A-Za-z0-9._\/-]*)?)\/?$/.exec(location.pathname)
+  if (!m) return miss()
+  var deck = '/talks/' + m[1] + '/'
+  // Offer the deck's start only when the deck folder may exist (not on a plain 404).
+  var offer = function () {
+    var up = document.getElementById('up')
+    up.href = deck
+    up.textContent = 'Open this talk from the start'
+  }
+  fetch(deck + 'index.html', { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.text() : null })
+    .then(function (html) {
+      if (html === null) return miss()
+      if (html.indexOf('id="app"') < 0) { offer(); return miss() }
+      document.open()
+      document.write(html)
+      document.close()
+    })
+    .catch(function () { offer(); miss() })
+})()
+</script>
+</body>
+</html>
